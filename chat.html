@@ -1,0 +1,535 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Chat</title>
+<style>
+:root{--bg:#000;--fg:#fff;--mute:#8a8a8a;--line:#2a2a2a;--soft:#161616;--r:18px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#fff;--fg:#000;--mute:#707070;--line:#e2e2e2;--soft:#f2f2f2;color-scheme:light}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:transparent}
+body{height:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border-radius:var(--r);font:16px/1.55 system-ui,-apple-system,Roboto,sans-serif}
+body.max{border-radius:0}
+button{background:none;border:0;color:var(--fg);font:inherit;border-radius:10px}
+button:active{background:var(--soft)}
+.ic{width:36px;height:36px;padding:0;font-size:18px;line-height:1;flex:none}
+header{display:flex;align-items:center;gap:2px;padding:6px 6px 6px 4px;border-bottom:1px solid var(--line)}
+header b{flex:1;min-width:0;padding:0 6px;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+#log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.m{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+.u{align-self:flex-end;background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:18px 18px 4px 18px}
+.a{align-self:flex-start}
+.a pre{background:var(--soft);padding:10px 12px;border-radius:8px;overflow-x:auto;margin:6px 0;white-space:pre}
+code{font:14px ui-monospace,monospace}
+.e{color:var(--mute);font-size:14px}
+.tools{display:flex;gap:2px;margin:4px 0 0 -8px;white-space:normal}
+.tools button{font-size:12px;color:var(--mute);padding:4px 8px}
+.regen{display:none}
+#log>.a:last-child .regen{display:inline-block}
+.empty{margin:auto;text-align:center;color:var(--mute);font-size:14px;max-width:240px}
+form{display:flex;gap:6px;padding:8px 28px 10px 8px;border-top:1px solid var(--line);align-items:flex-end}
+#bar{display:flex;align-items:center;height:34px;flex:none;padding:0 2px 0 14px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
+#bar span{flex:1;min-width:0}
+.wb{width:40px;height:30px;padding:0;font-size:15px;line-height:1}
+body.min>*:not(#bar){display:none}
+body.min #bar{border-bottom:0}
+.bdg{width:40px;height:40px;padding:0;border-radius:50%;background:var(--fg);color:var(--bg);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.bdg img{width:100%;height:100%;object-fit:cover}
+#mlist button{display:flex;align-items:center}
+#mlist .bdg{width:26px;height:26px;font-size:10px;margin-right:10px}
+.menu .ic{width:36px;padding:0;text-align:center}
+.modal{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.card{width:100%;max-width:320px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card input,.card textarea{background:none;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;outline:none}
+.card textarea{flex:none;max-height:40vh}
+#sheet{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,380px);max-height:85%;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:8px 8px 10px;display:none;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+#sheet.on{display:block}
+#sheet .acts{padding:6px 4px 0}
+#mlist{max-height:38vh;overflow-y:auto}
+#clist label.sub{padding-left:38px}
+#msearch{display:block;width:100%;background:none;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;outline:none;margin:2px 0 6px}
+#medit.on{background:var(--fg);color:var(--bg)}
+.mrow{display:flex;align-items:center}
+.mrow.off{opacity:.45}
+#mlist .grp{padding:10px 6px;font-weight:600;font-size:14px}
+#mlist .mrow .sm{width:auto;flex:none;font-size:13px;padding:8px 10px}
+#mlist .mrow>button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.bdg.img{background:var(--soft)}
+.fld+.fld,.frow+.frow{margin-top:8px}
+#settings header b{font-size:20px;font-weight:600;text-align:left}
+#sbody .fld{border:0;border-radius:0;background:none;padding:14px 30px 14px 2px;font-size:16px;position:relative}
+#sbody .fld+.fld,#sbody .frow+.frow{margin-top:0}
+#sbody .fld::after{content:"›";position:absolute;right:6px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:22px}
+#sbody .fld.add::after{content:none}
+#sbody .sh{margin:10px 0 0;padding-top:14px;border-top:1px solid var(--line);text-transform:none;letter-spacing:0;font-size:13px}
+#sbody>.fld:first-child{margin-top:4px}
+#sbody>.sh:first-child{border-top:0;margin-top:0;padding-top:4px}
+.red{display:block;width:100%;margin-top:28px;padding:12px;border-radius:12px;background:#d93025;color:#fff;font-weight:600;font-size:15px}
+.red:active{background:#b3261e}
+.danger .sm{padding:8px 2px;text-align:center}
+.frow{display:flex;align-items:center;gap:4px}
+.frow .fld{flex:1;min-width:0}
+.pwrow{display:flex;gap:6px;align-items:center}
+.pwrow input{flex:1;min-width:0}
+.bdg.img img{width:70%;height:70%;object-fit:contain}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:6px auto 6px}
+#mlist button,#clist label{width:100%;text-align:left;padding:10px 12px;font-size:15px;border-radius:10px}
+#clist label{display:flex;align-items:center;gap:10px}
+#clist input{width:18px;height:18px;accent-color:var(--fg)}
+body.ci #mdl{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--fg)}
+#settings{position:absolute;z-index:7;left:0;right:0;top:34px;bottom:0;background:var(--bg);display:none;flex-direction:column}
+#settings.on{display:flex}
+#sbody{flex:1;overflow-y:auto;padding:4px 14px 24px}
+.sh{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 6px}
+.fld{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ph{color:var(--mute)}
+.sm{font-size:13px;color:var(--mute);padding:8px 12px}
+.set{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.set .top{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.set .nm{flex:1;text-align:left;padding:10px 12px;font-weight:600;font-size:15px}
+.it{display:flex;align-items:flex-start}
+.it .tx{flex:1;text-align:left;padding:8px 12px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.it .tx::before{content:"• ";color:var(--mute)}
+.it .ic{width:32px;height:32px;font-size:13px;color:var(--mute)}
+.acts{display:flex;justify-content:flex-end;gap:6px}
+.acts button{padding:8px 14px}
+.acts .pri{background:var(--fg);color:var(--bg)}
+textarea{flex:1;min-width:0;resize:none;background:none;color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font:inherit;max-height:140px;outline:none}
+textarea:focus{border-color:var(--mute)}
+#send{background:var(--fg);color:var(--bg);width:40px;height:40px;border-radius:20px;font-size:18px;flex:none}
+#scrim{position:absolute;inset:0;display:none;background:rgba(0,0,0,.35);z-index:5}
+#scrim.on{display:block}
+.menu{position:absolute;z-index:6;min-width:170px;max-width:80%;max-height:55%;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.menu.on{display:block}
+.menu button{display:block;width:100%;text-align:left;padding:10px 12px;font-size:15px}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 4px 12px;color:var(--mute);font-size:13px}
+#opt{top:84px;right:8px}
+#models{bottom:60px;left:8px}
+#mlist button.sel{box-shadow:inset 0 0 0 1.5px var(--fg)}
+#ref{width:30px;height:30px;border-radius:50%;background:#fff;color:#000;border:1px solid var(--line)}
+.row .ic{font-size:18px;padding:0;color:var(--fg)}
+#drawer{position:absolute;z-index:6;top:0;bottom:0;left:0;width:min(82%,300px);background:var(--bg);border-right:1px solid var(--line);display:none;flex-direction:column}
+#drawer.on{display:flex}
+#list{flex:1;overflow-y:auto}
+.row{display:flex;align-items:center;gap:6px;padding:8px 6px 8px 14px;border-bottom:1px solid var(--line)}
+.row span{flex:1;min-width:0}
+.row span b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--mute);font-size:12px}
+.row button{font-size:13px;color:var(--mute);padding:6px 8px}
+.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#grip{position:absolute;right:0;bottom:0;width:24px;height:24px;touch-action:none;z-index:4;background:linear-gradient(135deg,transparent 52%,var(--mute) 52%,var(--mute) 58%,transparent 58%,transparent 72%,var(--mute) 72%,var(--mute) 78%,transparent 78%)}
+body.max #grip{display:none}
+#toast{position:absolute;z-index:9;left:50%;bottom:80px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:6px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+</style></head>
+<body>
+<div id="bar" class="tasker-drag-handle"><span>Chat</span><button class="wb" id="min" aria-label="Minimize">–</button><button class="wb" id="max" aria-label="Maximize">□</button><button class="wb" id="x" aria-label="Close">✕</button></div>
+<header><button class="ic" id="ham" aria-label="Chats">☰</button><b id="title">New chat</b><button class="ic" id="newc" aria-label="New chat">＋</button><button class="ic" id="dots" aria-label="Options">⋮</button></header>
+<div id="log"></div>
+<form id="f"><button type="button" id="mdl" class="bdg" aria-label="Model"></button><textarea id="inp" rows="1" placeholder="Message"></textarea><button id="send" aria-label="Send">↑</button></form>
+<div id="scrim"></div>
+<div class="menu" id="opt"><button id="save">Save chat</button><button id="setb">Settings</button></div>
+<div id="sheet"><div class="mh"><span>Model</span><span><button class="ic" id="medit" aria-label="Hide or show models">✎</button><button class="ic" id="ref" aria-label="Refresh models">↻</button></span></div><input id="msearch" type="search" placeholder="Search models" autocomplete="off"><div id="mlist"></div>
+<div class="mh"><span>Send with messages</span><button class="sm" id="manage">Manage</button></div><div id="clist"></div><div class="acts"><button class="pri" id="sdone">Done</button></div></div>
+<div id="settings"><header><button class="ic" id="sback" aria-label="Back">←</button><b id="stitle">Settings</b></header><div id="sbody"></div></div>
+<div id="drawer"><header><b>Chats</b><button class="ic" id="newd" aria-label="New chat">＋</button></header><div id="list"></div></div>
+<div class="modal" id="keybox"><div class="card"><b id="asktitle"></b><p class="e" id="askdesc"></p><div class="pwrow"><input id="keyin" type="password" autocomplete="off"><button class="sm" id="eye">Show</button></div><textarea id="asktxt" rows="4"></textarea><div class="acts"><button id="keylater">Cancel</button><button id="keysave" class="pri">Save</button></div></div></div>
+<div class="menu" id="rowm"><button id="rren">Rename</button><button id="rexp">Export</button><button id="rdel">Delete</button></div>
+<div id="grip" aria-label="Resize"></div>
+<div id="toast"></div>
+<script>
+// ===== Settings =====
+const API_KEY = "";   // paste your Groq key here, or set the Tasker global GROQ_KEY
+const MAX_MSGS = 40;  // recent messages sent as context
+const TAP_TO_TYPE = true;  // overlay windows can't open the keyboard, so typing happens in a Tasker dialog (task "Chat Input")
+const WIN_TASK = "AI Chat", FULL_TASK = "AI Chat Full";  // tasks that show this page as a window / full screen
+const HIDE_OVER = 15;  // providers with more models than this start with all of them hidden
+const ICONS = {};     // optional: your own images per provider, e.g. {openai:"file:///sdcard/Tasker/icons/openai.png"}
+
+const B = window.Tasker, $ = s => document.querySelector(s);
+const log = $("#log"), inp = $("#inp"), send = $("#send");
+const get = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch(e){ return false; } };
+let msgs = [], chatId = null, ctrl = null;
+let hand = null; try { hand = JSON.parse(get("handoff") || "null"); localStorage.removeItem("handoff"); } catch(e){}
+if (hand && Date.now() - hand.ts > 15000) hand = null;
+const FULL = !!(hand && hand.mode === "full"), SIZE = hand && hand.size;
+const TAP = TAP_TO_TYPE && !!B && !FULL;
+if (FULL) document.body.classList.add("max");
+if (TAP) inp.readOnly = true;
+let MODEL = get("model") || "llama-3.3-70b-versatile";
+let models = JSON.parse(get("models") || "[]");
+
+function key(){ return keyOf(prOf(SEL.p)); }
+const loadAll = () => { try { return JSON.parse(get("chats") || "[]"); } catch(e){ return []; } };
+const saveAll = a => put("chats", JSON.stringify(a)) || (toast("Couldn’t save chat"), false);
+function persist(){ const all = loadAll(), old = all.find(c => c.id === chatId), rest = all.filter(c => c.id !== chatId); rest.unshift({id:chatId, title: old ? old.title : (msgs[0]?.content || "Chat").slice(0,60), ts:Date.now(), msgs}); return saveAll(rest); }
+
+function esc(s){ return s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+function md(s){ return esc(s).replace(/```\w*\n?([\s\S]*?)```/g, (_,c) => "<pre><code>"+c.replace(/\n$/,"")+"</code></pre>").replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>"); }
+const near = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+const bottom = () => { log.scrollTop = log.scrollHeight; };
+function toast(t){ const el = $("#toast"); el.textContent = t; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => el.style.opacity = 0, 1600); }
+function setTitle(){ const c = chatId && loadAll().find(x => x.id === chatId); $("#title").textContent = c ? c.title : "New chat"; }
+function empty(){ log.innerHTML = '<p class="empty">Anonymous chat. Nothing is kept unless you save it.</p>'; }
+function add(role, text){
+  log.querySelector(".empty")?.remove();
+  const d = document.createElement("div");
+  d.className = "m " + (role === "user" ? "u" : "a");
+  role === "user" ? d.textContent = text : d.innerHTML = md(text);
+  if (role !== "user" && text) tools(d, text);
+  log.append(d); return d;
+}
+function grow(){ inp.style.height = "auto"; inp.style.height = inp.scrollHeight + "px"; }
+function idle(){ ctrl = null; send.textContent = "↑"; }
+
+// ===== Menus and drawer =====
+function closeAll(){ document.querySelectorAll(".menu.on,#drawer.on,#scrim.on,#sheet.on").forEach(el => el.classList.remove("on")); }
+function open(el){ const was = el.classList.contains("on"); closeAll(); if (!was) { el.classList.add("on"); $("#scrim").classList.add("on"); } }
+$("#scrim").onclick = () => $("#rowm").classList.contains("on") ? $("#rowm").classList.remove("on") : closeAll();
+$("#dots").onclick = () => open($("#opt"));
+$("#mdl").onclick = () => { mEdit = false; $("#medit").classList.remove("on"); $("#msearch").value = ""; mQuery = ""; renderModels(); renderToggles(); open($("#sheet")); };
+$("#ham").onclick = () => { renderList(); open($("#drawer")); };
+
+function newChat(){ if (ctrl) ctrl.abort(); undo = null; msgs = []; chatId = null; empty(); setTitle(); closeAll(); inp.focus(); }
+$("#newc").onclick = newChat; $("#newd").onclick = newChat;
+$("#save").onclick = () => { closeAll(); if (!msgs.length) return toast("Nothing to save yet"); chatId = chatId || Date.now().toString(36); if (persist()) { setTitle(); toast("Saved"); } };
+
+function renderList(){
+  const list = $("#list"), all = loadAll(); list.innerHTML = "";
+  if (!all.length) list.innerHTML = '<p class="empty" style="margin:40px auto">No saved chats yet.</p>';
+  for (const c of all) {
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = `<span><b>${esc(c.title)}</b><small>${new Date(c.ts).toLocaleString()}</small></span><button class="ic" aria-label="Chat options">⋮</button>`;
+    row.firstChild.onclick = () => { if (ctrl) ctrl.abort(); undo = null; msgs = c.msgs; chatId = c.id; log.innerHTML = ""; msgs.forEach(m => add(m.role, m.content)); setTitle(); closeAll(); bottom(); };
+    row.lastChild.onclick = e => rowMenu(c, e.currentTarget);
+    list.append(row);
+  }
+}
+
+// ===== Models =====
+const PROV = [[/openai|gpt/,"openai","OA"],[/deepseek/,"deepseek","DS"],[/qwen/,"qwen","Qw"],[/kimi|moonshot/,"moonshot","Ki"],[/mistral|saba/,"mistral","Mi"],[/gemma|google/,"google","Go"],[/compound|groq/,"groq","Gq"],[/llama|meta/,"meta","Me"],[/allam/,"sdaia","Al"]];
+function prov(id){ const s = id.toLowerCase(); for (const [re,p,l] of PROV) if (re.test(s)) return {p,l}; const v = s.includes("/") ? s.split("/")[0] : ""; if (v) return {p:v.replace(/[^a-z0-9]/g, ""), l:v.slice(0,2).toUpperCase()}; return {p:"other", l:s.replace(/[^a-z0-9]/g,"").slice(0,2).toUpperCase()}; }
+// Icons: your ICONS first, then LobeHub, then DuckDuckGo, then initials
+const DARK = matchMedia("(prefers-color-scheme: dark)").matches;
+const DOMAIN = {moonshot:"moonshot.ai"};
+const iconUrls = p => [ICONS[p], "https://unpkg.com/@lobehub/icons-static-png@2.13.0/" + (DARK ? "dark" : "light") + "/" + p + ".png", "https://icons.duckduckgo.com/ip3/" + (DOMAIN[p] || p + ".com") + ".ico"].filter(Boolean);
+function badge(box, id){
+  const {p, l} = prov(id); box.textContent = l; box.classList.remove("img");
+  if (p === "other") return;
+  const urls = iconUrls(p), i = new Image(); let n = 0; i.alt = "";
+  i.onload = () => { box.textContent = ""; box.classList.add("img"); box.append(i); };
+  i.onerror = () => { if (++n < urls.length) i.src = urls[n]; };
+  i.src = urls[0];
+}
+function showModel(){ badge($("#mdl"), SEL.id); $("#mdl").setAttribute("aria-label", "Model: " + SEL.id); }
+// Model list: grouped by platform, searchable, with hide/show in edit mode
+let mEdit = false, mQuery = "";
+const hidden = new Set(JSON.parse(get("hidden") || "[]")), collapsed = new Set(JSON.parse(get("collapsed") || "[]"));
+function renderModels(){
+  const l = $("#mlist"), q = mQuery.toLowerCase(); l.innerHTML = "";
+  for (const pr of P) {
+    let all = listOf(pr); if (SEL.p === pr.id && !all.includes(SEL.id)) all = [SEL.id, ...all];
+    if (!all.length && !keyOf(pr)) continue;
+    const ids = all.filter(id => (mEdit || !hidden.has(hk(pr, id)) || (SEL.p === pr.id && SEL.id === id)) && id.toLowerCase().includes(q));
+    const isOpen = !!q || !collapsed.has(pr.id);
+    l.append(btn((isOpen ? "▾ " : "▸ ") + pr.name + " (" + ids.length + ")", () => { collapsed.has(pr.id) ? collapsed.delete(pr.id) : collapsed.add(pr.id); put("collapsed", JSON.stringify([...collapsed])); renderModels(); }, "grp"));
+    if (!isOpen) continue;
+    if (!ids.length) l.append(el("p", "sm", q ? "No matches" : all.length ? "All hidden. Tap ✎ to choose which to show." : "No models yet. Tap ↻ to load them."));
+    for (const id of ids) {
+      const h = hk(pr, id), on = SEL.p === pr.id && SEL.id === id;
+      const row = el("div", "mrow" + (hidden.has(h) ? " off" : "")), b = el("button", on ? "sel" : ""), s = el("span", "bdg");
+      badge(s, id); b.append(s, document.createTextNode(id));
+      b.onclick = () => { SEL = {p:pr.id, id}; saveSel(); showModel(); renderModels(); };
+      row.append(b);
+      if (mEdit) row.append(btn(hidden.has(h) ? "Show" : "Hide", () => { hidden.has(h) ? hidden.delete(h) : hidden.add(h); put("hidden", JSON.stringify([...hidden])); renderModels(); }, "sm"));
+      l.append(row);
+    }
+  }
+}
+$("#medit").onclick = () => { mEdit = !mEdit; $("#medit").classList.toggle("on", mEdit); renderModels(); };
+const ms = $("#msearch");
+if (TAP) ms.readOnly = true;
+ms.oninput = () => { mQuery = ms.value.trim(); renderModels(); };
+ms.onclick = async () => { if (!ms.readOnly) return; const v = await typeIn("Search models", ms.value); if (v != null) { ms.value = v; mQuery = v.trim(); } renderModels(); renderToggles(); open($("#sheet")); };
+$("#ref").onclick = async () => {
+  const ps = P.filter(pr => keyOf(pr) && pr.base); if (!ps.length) return askKey();
+  const r = $("#ref"); r.classList.add("spin"); let n = 0; const bad = [];
+  await Promise.all(ps.map(async pr => {
+    try {
+      const res = await fetch(pr.base.replace(/\/+$/, "") + "/models", {headers:hdrs(pr)});
+      if (!res.ok) throw 0;
+      const j = await res.json();
+      const old = new Set(MM[pr.id] || []), list = (j.data || []).filter(m => m.active !== false && !/whisper|tts|guard|orpheus|embed/i.test(m.id)).map(m => m.id).sort();
+      if (list.length > HIDE_OVER) list.forEach(id => { if (!old.has(id)) hidden.add(hk(pr, id)); });   // only new models, so your picks stay
+      MM[pr.id] = list; n += list.length;
+    } catch(e) { bad.push(pr.name); }
+  }));
+  put("mmap", JSON.stringify(MM)); put("hidden", JSON.stringify([...hidden])); renderModels(); r.classList.remove("spin");
+  toast(bad.length ? "Couldn’t load: " + bad.join(", ") : n + " models");
+};
+
+// ===== Chat =====
+// ===== Providers (any OpenAI-compatible API) =====
+const DEF_P = [
+  {id:"groq", name:"Groq", base:"https://api.groq.com/openai/v1", key:"", headers:"", list:"", builtin:true},
+  {id:"openrouter", name:"OpenRouter", base:"https://openrouter.ai/api/v1", key:"", headers:"", list:"", builtin:true}];
+let P = null; try { P = JSON.parse(get("providers")); } catch(e){}
+if (!Array.isArray(P)) { P = DEF_P; P[0].key = get("groq_key") || ""; }
+P.forEach(pr => { if (pr.maxTokens == null) pr.maxTokens = pr.id === "openrouter" ? "4096" : ""; });   // OpenRouter checks credits against this
+const mt = pr => parseInt(pr && pr.maxTokens, 10) || 0;
+const saveP = () => put("providers", JSON.stringify(P));
+const prOf = id => P.find(x => x.id === id);
+function keyOf(pr){
+  if (!pr) return "";
+  if (pr.key) return pr.key;
+  if (pr.id === "groq") { if (API_KEY) return API_KEY; try { if (B) { const k = B.getVariable("GROQ_KEY"); if (k && k.indexOf("GROQ") < 0) return k; } } catch(e){} }
+  return "";
+}
+function hdrs(pr){ let h = {}; try { if (pr.headers.trim()) h = JSON.parse(pr.headers); } catch(e){} return Object.assign({"Content-Type":"application/json", Authorization:"Bearer " + keyOf(pr)}, h); }
+let MM = null; try { MM = JSON.parse(get("mmap")); } catch(e){}
+if (!MM) MM = {groq: models};
+const listOf = pr => [...new Set([...(MM[pr.id] || []), ...pr.list.split(",").map(x => x.trim()).filter(Boolean)])];
+let SEL = null; try { SEL = JSON.parse(get("sel")); } catch(e){}
+if (!SEL) SEL = {p:"groq", id:MODEL};
+const saveSel = () => put("sel", JSON.stringify(SEL));
+const hk = (pr, id) => pr.id === "groq" ? id : pr.id + ":" + id;   // hidden-model key
+let SV = "main", reveal = false;   // settings view: main, providers, or a provider id
+function renderProviders(b){
+  $("#stitle").textContent = "Providers";
+  for (const pr of P) b.append(btn(pr.name + (keyOf(pr) ? "" : " · no key"), () => { SV = pr.id; renderSettings(); }, "fld"));
+  b.append(btn("+ Add custom provider", () => { const pr = {id:uid(), name:"Custom", base:"", key:"", headers:"", list:"", builtin:false}; P.push(pr); saveP(); SV = pr.id; renderSettings(); }, "fld ph add"));
+}
+function renderProvider(b, pr){
+  if (!pr) { SV = "providers"; return renderSettings(); }
+  $("#stitle").textContent = pr.name;
+  const field = (label, prop, kind, hint, secret) => {
+    const v = pr[prop], shown = secret && !reveal && v ? "••••••••" + v.slice(-4) : v;
+    const row = el("div","frow"), f = btn(shown || hint, async () => { const nv = await getText(pr.name + ": " + label, v, "", kind); if (nv != null) { pr[prop] = nv.trim(); saveP(); renderSettings(); } }, "fld" + (v ? "" : " ph"));
+    row.append(f); if (secret && v) row.append(btn(reveal ? "Hide" : "Show", () => { reveal = !reveal; renderSettings(); }, "sm"));
+    b.append(el("p","sh",label), row);
+  };
+  if (!pr.builtin) field("Name", "name", "", "Tap to name");
+  field("Base URL", "base", "", "https://example.com/v1");
+  field("API key", "key", "pw", "Not set. Tap to add.", true);
+  field("Max reply tokens", "maxTokens", "", "Provider default");
+  field("Extra headers (JSON)", "headers", "multi", 'Optional, like {"X-Title": "Chat"}');
+  field("Extra model IDs", "list", "multi", "Optional, comma-separated, for providers without a model list");
+  if (!pr.builtin) { const d = sureBtn("Delete provider", () => { P = P.filter(x => x !== pr); saveP(); if (SEL.p === pr.id) { SEL = {p:"groq", id:MODEL}; saveSel(); showModel(); } SV = "providers"; renderSettings(); }); d.style.marginTop = "14px"; b.append(d); }
+}
+
+// ===== Settings: system instructions and custom instruction sets =====
+const S = (() => { try { return Object.assign({system:"", sets:[]}, JSON.parse(get("settings") || "{}")); } catch(e){ return {system:"", sets:[]}; } })();
+function saveS(){ put("settings", JSON.stringify(S)); markChip(); }
+function markChip(){ document.body.classList.toggle("ci", S.sets.some(x => x.on && x.items.length)); }
+function systemMsg(){   // nothing is sent unless you've written something
+  const parts = [];
+  if (S.system.trim()) parts.push(S.system.trim());
+  for (const x of S.sets) if (x.on && x.items.length) parts.push(x.name + ":\n" + x.items.map(t => "- " + t).join("\n"));
+  return parts.length ? [{role:"system", content:parts.join("\n\n")}] : [];
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function btn(text, fn, cls){ const b = el("button", cls, text); b.onclick = fn; return b; }
+function sureBtn(text, fn){ const b = btn(text, () => { if (b.dataset.sure) fn(); else { b.dataset.sure = 1; b.textContent = "Tap again"; } }, "sm"); return b; }
+async function edit(title, value, kind){ const v = await getText(title, value, "", kind); return v == null ? null : v.trim(); }
+const upd = () => { saveS(); renderSettings(); };
+function renderSettings(){
+  const b = $("#sbody"); b.innerHTML = ""; $("#stitle").textContent = "Settings";
+  if (SV === "providers") return renderProviders(b);
+  if (SV !== "main") return renderProvider(b, prOf(SV));
+  if (SV === "main") {
+    b.append(btn("Providers", () => { SV = "providers"; renderSettings(); }, "fld"), btn("Instructions", () => { SV = "instructions"; renderSettings(); }, "fld"));
+    return renderDanger(b);
+  }
+  $("#stitle").textContent = "Instructions";
+  b.append(el("p","sh","System instructions"), btn(S.system || "None. Tap to add.", async () => { const v = await edit("System instructions", S.system, "multi"); if (v != null) { S.system = v; upd(); } }, "fld" + (S.system ? "" : " ph")));
+  if (S.system) b.append(btn("Clear", () => { S.system = ""; upd(); }, "sm"));
+  b.append(el("p","sh","Custom instruction sets"));
+  for (const x of S.sets) {
+    const card = el("div","set"), top = el("div","top");
+    top.append(btn(x.name, async () => { const v = await edit("Set name", x.name); if (v) { x.name = v; upd(); } }, "nm"), sureBtn("Delete", () => { S.sets = S.sets.filter(y => y !== x); upd(); }));
+    card.append(top);
+    x.items.forEach((t, i) => { const r = el("div","it"); r.append(btn(t, async () => { const v = await edit(x.name + ": edit item", t, "multi"); if (v) { x.items[i] = v; upd(); } }, "tx"), btn("✕", () => { x.items.splice(i, 1); upd(); }, "ic")); card.append(r); });
+    card.append(btn("+ Add item", async () => { const v = await edit(x.name + ": new item", "", "multi"); if (v) { x.items.push(v); upd(); } }, "sm"));
+    b.append(card);
+  }
+  b.append(btn("+ New set", async () => { const v = await edit("New set name, like Math", ""); if (v) { S.sets.push({id:uid(), name:v, items:[], on:false}); upd(); } }, "fld ph add"));
+}
+function renderDanger(b){
+  const danger = el("div","danger"), wipe = btn("Clear all data", () => {
+    if (!wipe.dataset.sure) { wipe.dataset.sure = 1; wipe.textContent = "Tap again to erase everything"; return; }
+    if (ctrl) ctrl.abort(); try { localStorage.clear(); } catch(e){} location.reload();
+  }, "red");
+  danger.append(wipe, el("p","sm","Deletes saved chats, API keys, providers, instructions and model lists from this device. This can’t be undone."));
+  b.append(danger);
+}
+function openSettings(){ SV = "main"; renderSettings(); $("#settings").classList.add("on"); }
+$("#sback").onclick = () => { reveal = false; if (SV === "main") return $("#settings").classList.remove("on"); SV = (SV === "providers" || SV === "instructions") ? "main" : "providers"; renderSettings(); };
+function renderToggles(){
+  const c = $("#clist"); c.innerHTML = "";
+  if (!S.sets.length) return c.append(el("p","sm","No instruction sets yet. Tap Manage to add one."));
+  // Parent checkbox: all on = checked, some on = partly checked, none = unchecked
+  const top = el("label"), all = el("input"), kids = []; all.type = "checkbox";
+  const sync = () => { const n = S.sets.filter(x => x.on).length; all.checked = n === S.sets.length; all.indeterminate = n > 0 && n < S.sets.length; };
+  all.onchange = () => { S.sets.forEach(x => x.on = all.checked); kids.forEach(k => k.checked = all.checked); saveS(); sync(); };
+  top.append(all, document.createTextNode("Custom instructions")); c.append(top);
+  for (const x of S.sets) {
+    const l = el("label","sub"), cb = el("input"); cb.type = "checkbox"; cb.checked = !!x.on; kids.push(cb);
+    cb.onchange = () => { x.on = cb.checked; saveS(); sync(); };
+    l.append(cb, document.createTextNode(x.name + (x.items.length ? "" : " (empty)"))); c.append(l);
+  }
+  sync();
+}
+$("#manage").onclick = () => { closeAll(); openSettings(); SV = "instructions"; renderSettings(); };
+$("#sdone").onclick = closeAll;
+
+// ===== Copy and regenerate =====
+let undo = null;
+function tools(el, raw){
+  const t = document.createElement("div"); t.className = "tools";
+  t.innerHTML = '<button>Copy</button><button class="regen">Regenerate</button>';
+  t.firstChild.onclick = () => copy(raw);
+  t.lastChild.onclick = () => regen(el);
+  el.append(t);
+}
+async function copy(text){
+  try { if (B) await B.setClipboard({text}); else await navigator.clipboard.writeText(text); toast("Copied"); }
+  catch(e) { toast("Couldn’t copy"); }
+}
+function regen(el){
+  if (ctrl || msgs[msgs.length - 1]?.role !== "assistant") return;
+  undo = {m: msgs.pop(), el}; el.style.display = "none"; ask(true);
+}
+function undoRegen(){ if (!undo) return; msgs.push(undo.m); undo.el.style.display = ""; undo = null; }
+
+async function ask(regen){
+  if (ctrl) { ctrl.abort(); return; }
+  const text = regen ? "" : inp.value.trim(); if (!regen && !text) return;
+  const k = key();
+  if (!k) return askKey();
+  const conv = msgs; let ub = null;
+  if (!regen) { inp.value = ""; grow(); msgs.push({role:"user", content:text}); ub = add("user", text); }
+  bottom();
+  const d = add("assistant", ""); d.className = "m a e"; d.textContent = "…";
+  ctrl = new AbortController(); send.textContent = "■";
+  let out = "", queued = false;
+  try {
+    const r = await fetch(prOf(SEL.p).base.replace(/\/+$/, "") + "/chat/completions", {
+      method:"POST", signal:ctrl.signal,
+      headers:hdrs(prOf(SEL.p)),
+      body:JSON.stringify({model:SEL.id, stream:true, ...(mt(prOf(SEL.p)) ? {max_tokens:mt(prOf(SEL.p))} : {}), messages:[...systemMsg(), ...msgs.slice(-MAX_MSGS)]})
+    });
+    if (!r.ok) throw new Error((await r.text()).slice(0,200) || "HTTP " + r.status);
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    d.className = "m a";
+    for (;;) {
+      const {done, value} = await rd.read(); if (done) break;
+      buf += dec.decode(value, {stream:true});
+      const lines = buf.split("\n"); buf = lines.pop();
+      for (const l of lines) {
+        if (!l.startsWith("data: ") || l === "data: [DONE]") continue;
+        try { out += JSON.parse(l.slice(6)).choices[0].delta.content || ""; } catch(e){}
+      }
+      if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; const n = near(); d.textContent = out; if (n) bottom(); }); }
+    }
+  } catch(e) {
+    if (e.name !== "AbortError") { if (regen) { d.remove(); undoRegen(); toast("Request failed"); idle(); return; } d.className = "m a e"; d.textContent = "Request failed: " + e.message; if (msgs === conv) { msgs.pop(); if (ub) ub.remove(); inp.value = text; grow(); } idle(); return; }
+  }
+  idle();
+  if (!out) { d.remove(); if (regen) undoRegen(); else if (msgs === conv) { msgs.pop(); if (ub) ub.remove(); inp.value = text; grow(); } return; }
+  if (msgs !== conv) return;
+  if (undo) { undo.el.remove(); undo = null; }
+  const n = near(); d.innerHTML = md(out); tools(d, out); if (n) bottom();
+  msgs.push({role:"assistant", content:out});
+  if (chatId) persist();
+}
+$("#f").onsubmit = e => { e.preventDefault(); ask(); };
+inp.oninput = grow;
+
+// ===== Window controls (overlay mode) =====
+function win(cfg, quiet){ try { B.updateOverlayConfig(cfg); return true; } catch(e){ if (!quiet) toast("Needs overlay mode"); return false; } }
+// Typing: shrink the window, show Tasker's input dialog, then bring the window back
+async function typeIn(title, text){
+  const was = state;
+  if (was !== "min") { keep(); if (win({width:220, height:34}, true)) { state = "min"; document.body.classList.add("min"); } }
+  let v = null;
+  try { const r = await B.runTaskForResult({name:"Chat Input", variables:{title, text}, timeoutMs:600000}); v = r && r.returnValue; }
+  catch(e) { toast("Create the Tasker task “Chat Input”"); }
+  if (was !== "min" && state === "min") { document.body.classList.remove("min"); state = "normal"; win(was === "max" ? {x:0, y:0, width:"100%", height:"100%"} : restore(), true); state = was; }
+  return (v == null || v.indexOf("input") === 1) ? null : v;
+}
+inp.onclick = async () => { if (!inp.readOnly || ctrl) return; const v = await typeIn("Message", inp.value); if (v != null) { inp.value = v; grow(); if (v.trim()) ask(); } };
+$("#keyin").onclick = async () => { if (!$("#keyin").readOnly) return; const v = await typeIn("Groq API key", $("#keyin").value); if (v != null) $("#keyin").value = v.trim(); };
+let state = "normal", prev = null, rs = null;
+function setState(s, cfg){ if (!win(cfg)) return; state = s; document.body.classList.toggle("max", s === "max"); document.body.classList.toggle("min", s === "min"); $("#max").textContent = s === "max" ? "❐" : "□"; $("#min").textContent = s === "min" ? "▭" : "–"; }
+const restore = () => ({x:"50%", y:"50%", width:prev.width, height:prev.height});
+function keep(){ if (state === "normal") prev = {width:innerWidth, height:innerHeight}; closeAll(); }
+$("#min").onclick = () => { if (state === "min") return setState("normal", restore()); keep(); setState("min", {width:220, height:34}); };
+$("#x").onclick = () => { if (ctrl) ctrl.abort(); try { B.dismissLayout(B.getCurrentScreenId()); } catch(e){ toast("Use Back to close"); } };
+async function switchTo(full){
+  if (ctrl) ctrl.abort();
+  const name = full ? FULL_TASK : WIN_TASK;
+  put("handoff", JSON.stringify({mode: full ? "full" : "win", ts: Date.now(), msgs, chatId, size: full ? (state === "normal" ? {width:innerWidth, height:innerHeight} : prev) : SIZE}));
+  try { await B.runTask({name}); B.dismissLayout(B.getCurrentScreenId()); }
+  catch(e) { localStorage.removeItem("handoff"); toast("Create the Tasker task “" + name + "”"); }
+}
+$("#max").onclick = () => switchTo(!FULL);
+const grip = $("#grip");
+grip.addEventListener("touchstart", e => { const t = e.touches[0]; rs = {x:t.screenX, y:t.screenY, w0:innerWidth, h0:innerHeight, q:false}; e.preventDefault(); }, {passive:false});
+grip.addEventListener("touchmove", e => {
+  if (!rs) return; e.preventDefault();
+  const t = e.touches[0];
+  rs.w = Math.max(280, Math.round(rs.w0 + t.screenX - rs.x));
+  rs.h = Math.max(300, Math.round(rs.h0 + t.screenY - rs.y));
+  if (!rs.q) { rs.q = true; requestAnimationFrame(() => { if (!rs) return; rs.q = false; win({width:rs.w, height:rs.h}); }); }
+}, {passive:false});
+grip.addEventListener("touchend", () => { rs = null; });
+
+// Text prompt: Tasker dialog in window mode, in-page popup in full screen
+let askDone = null;
+function getText(title, value, desc, kind){
+  if (TAP) return typeIn(title, value || "");
+  return new Promise(res => {
+    $("#asktitle").textContent = title; $("#askdesc").textContent = desc || "";
+    const multi = kind === "multi", i = $("#keyin"), t = $("#asktxt"), f = multi ? t : i;
+    i.style.display = multi ? "none" : ""; t.style.display = multi ? "" : "none";
+    i.type = kind === "pw" ? "password" : "text"; i.placeholder = ""; const eye = $("#eye"); eye.style.display = kind === "pw" ? "" : "none"; eye.textContent = "Show";
+    f.value = value || ""; askDone = res; $("#keybox").classList.add("on"); setTimeout(() => f.focus(), 50);
+  });
+}
+function endAsk(v){ $("#keybox").classList.remove("on"); const f = askDone; askDone = null; if (f) f(v); }
+$("#keysave").onclick = () => endAsk(($("#asktxt").style.display === "none" ? $("#keyin") : $("#asktxt")).value);
+$("#keylater").onclick = () => endAsk(null);
+async function askKey(){
+  const pr = prOf(SEL.p) || P[0];
+  const v = await getText(pr.name + " API key", pr.key, "Stored only on this device.", "pw");
+  if (v && v.trim()) { pr.key = v.trim(); saveP(); toast("Key saved"); if ($("#settings").classList.contains("on")) renderSettings(); }
+}
+$("#eye").onclick = () => { const i = $("#keyin"), hid = i.type === "password"; i.type = hid ? "text" : "password"; $("#eye").textContent = hid ? "Hide" : "Show"; };
+$("#rren").onclick = async () => {
+  hideRow(); const id = rowC.id, v = await getText("Rename chat", rowC.title); if (!v || !v.trim()) return;
+  const all = loadAll(), c = all.find(x => x.id === id); if (c) { c.title = v.trim().slice(0,80); saveAll(all); }
+  renderList(); setTitle();
+};
+$("#rexp").onclick = async () => {
+  hideRow(); const c = rowC, name = (c.title.replace(/[^\w\- ]+/g, "").trim().slice(0,40) || "chat") + ".md";
+  const text = "# " + c.title + "\n\n" + c.msgs.map(m => (m.role === "user" ? "**You:** " : "**AI:** ") + m.content).join("\n\n");
+  try { await B.writeFile({path:"/sdcard/Download/" + name, text}); toast("Exported to Download/" + name); } catch(e) { toast("Export failed"); }
+};
+$("#rdel").onclick = () => {
+  const d = $("#rdel"); if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = "Tap again to delete"; return; }
+  hideRow(); saveAll(loadAll().filter(x => x.id !== rowC.id)); if (chatId === rowC.id) { chatId = null; setTitle(); } renderList();
+};
+$("#setb").onclick = () => { closeAll(); openSettings(); };
+// One-time: hide everything for providers already loaded with too many models
+if (!get("hid15")) { for (const pr of P) { const l = MM[pr.id] || []; if (l.length > HIDE_OVER && !l.some(id => hidden.has(hk(pr, id)))) l.forEach(id => hidden.add(hk(pr, id))); } put("hidden", JSON.stringify([...hidden])); put("hid15", "1"); }
+showModel(); markChip(); empty();
+if (hand && hand.msgs) { msgs = hand.msgs; chatId = hand.chatId; if (msgs.length) { log.innerHTML = ""; msgs.forEach(m => add(m.role, m.content)); bottom(); } setTitle(); }
+if (FULL) { $("#min").style.display = "none"; $("#max").textContent = "❐"; $("#max").setAttribute("aria-label", "Back to window"); }
+else if (SIZE && SIZE.height > 120) win({x:"50%", y:"50%", width:SIZE.width, height:SIZE.height}, true);
+if (!key()) askKey();
+</script>
+</body></html>

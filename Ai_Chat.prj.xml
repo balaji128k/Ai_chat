@@ -1,0 +1,131 @@
+<TaskerData sr="" dvi="1" tv="6.8.2-beta">
+	<Project sr="proj0" ve="2">
+		<cdate>1783525577804</cdate>
+		<id>002d6920-ec11-4809-9338-a63f0cb5109a</id>
+		<name>Ai Chat</name>
+		<tids>4,40,38</tids>
+		<Img sr="icon" ve="2">
+			<nme>mw_image_assistant</nme>
+		</Img>
+	</Project>
+	<Task sr="task38">
+		<cdate>1796906294850</cdate>
+		<edate>1796908151512</edate>
+		<id>38</id>
+		<nme>Chat Input</nme>
+		<pri>100</pri>
+		<Action sr="act0" ve="7">
+			<code>360</code>
+			<Bundle sr="arg0">
+				<Vals sr="val">
+					<net.dinglisch.android.tasker.RELEVANT_VARIABLES>&lt;StringArray sr=""&gt;&lt;_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;%input
+Input
+The text that was inserted in the dialog&lt;/_array_net.dinglisch.android.tasker.RELEVANT_VARIABLES0&gt;&lt;/StringArray&gt;</net.dinglisch.android.tasker.RELEVANT_VARIABLES>
+					<net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>[Ljava.lang.String;</net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>
+				</Vals>
+			</Bundle>
+			<Str sr="arg1" ve="3">%text</Str>
+			<Str sr="arg2" ve="3"/>
+			<Str sr="arg3" ve="3"/>
+			<Int sr="arg4" val="30"/>
+			<Str sr="arg5" ve="3">212993</Str>
+			<Int sr="arg6" val="0"/>
+			<Int sr="arg7" val="0"/>
+			<Str sr="arg8" ve="3"/>
+		</Action>
+		<Action sr="act1" ve="7">
+			<code>37</code>
+			<ConditionList sr="if">
+				<Condition sr="c0" ve="3">
+					<lhs>%input</lhs>
+					<op>12</op>
+					<rhs></rhs>
+				</Condition>
+			</ConditionList>
+		</Action>
+		<Action sr="act2" ve="7">
+			<code>126</code>
+			<Str sr="arg0" ve="3">%input</Str>
+			<Int sr="arg1" val="1"/>
+			<Int sr="arg2" val="0"/>
+			<Int sr="arg3" val="0"/>
+			<Str sr="arg4" ve="3"/>
+		</Action>
+		<Action sr="act3" ve="7">
+			<code>38</code>
+		</Action>
+	</Task>
+	<Task sr="task4">
+		<cdate>1796900642054</cdate>
+		<edate>1797066729568</edate>
+		<id>4</id>
+		<nme>AI Chat</nme>
+		<pri>100</pri>
+		<Action sr="act0" ve="7">
+			<code>512</code>
+			<on>false</on>
+			<Int sr="arg0" val="1"/>
+		</Action>
+		<Action sr="act1" ve="7">
+			<code>479</code>
+			<se>false</se>
+			<Bundle sr="arg0">
+				<Vals sr="val">
+					<net.dinglisch.android.tasker.RELEVANT_VARIABLES>&lt;StringArray sr=""/&gt;</net.dinglisch.android.tasker.RELEVANT_VARIABLES>
+					<net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>[Ljava.lang.String;</net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>
+				</Vals>
+			</Bundle>
+			<Str sr="arg1" ve="3">{"root":{"type":"Box","id":"root","modifiers":[{"type":"FillSize"},{"type":"Clip","shape":"Rounded","radius":"18"}],"children":[{"type":"WebView","id":"chat","modifiers":[{"type":"FillSize"}],"content":"/sdcard/Tasker/chat.html","backgroundColor":"transparent","supportZoom":"false","useWideViewPort":"true","allowFileAccess":"true"}]},"name":"AI Chat"}</Str>
+			<Str sr="arg10" ve="3">BounceIn</Str>
+			<Str sr="arg11" ve="3"/>
+			<Int sr="arg12" val="0"/>
+			<Int sr="arg13" val="0"/>
+			<Int sr="arg14" val="0"/>
+			<Str sr="arg15" ve="3"/>
+			<Int sr="arg16" val="1"/>
+			<Str sr="arg2" ve="3">chat_win</Str>
+			<Str sr="arg3" ve="3">Overlay</Str>
+			<Str sr="arg4" ve="3">50%</Str>
+			<Str sr="arg5" ve="3">35%</Str>
+			<Str sr="arg6" ve="3">70%</Str>
+			<Str sr="arg7" ve="3">50%</Str>
+			<Int sr="arg8" val="1"/>
+			<Str sr="arg9" ve="3">FadeIn</Str>
+		</Action>
+		<Img sr="icn" ve="2">
+			<nme>mw_action_youtube_searched_for</nme>
+		</Img>
+	</Task>
+	<Task sr="task40">
+		<cdate>1796908101336</cdate>
+		<edate>1796909265997</edate>
+		<id>40</id>
+		<nme>AI Chat Full</nme>
+		<Action sr="act0" ve="7">
+			<code>479</code>
+			<se>false</se>
+			<Bundle sr="arg0">
+				<Vals sr="val">
+					<net.dinglisch.android.tasker.RELEVANT_VARIABLES>&lt;StringArray sr=""/&gt;</net.dinglisch.android.tasker.RELEVANT_VARIABLES>
+					<net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>[Ljava.lang.String;</net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>
+				</Vals>
+			</Bundle>
+			<Str sr="arg1" ve="3">{"root":{"type":"Box","id":"root","modifiers":[{"type":"FillSize"},{"type":"Clip","shape":"Rounded","radius":"18"}],"children":[{"type":"WebView","id":"chat","modifiers":[{"type":"FillSize"}],"content":"/sdcard/Tasker/chat.html","backgroundColor":"transparent","supportZoom":"false","useWideViewPort":"true","allowFileAccess":"true"}]},"name":"AI Chat"}</Str>
+			<Str sr="arg10" ve="3"/>
+			<Str sr="arg11" ve="3"/>
+			<Int sr="arg12" val="0"/>
+			<Int sr="arg13" val="0"/>
+			<Int sr="arg14" val="0"/>
+			<Str sr="arg15" ve="3"/>
+			<Int sr="arg16" val="1"/>
+			<Str sr="arg2" ve="3">chat_full</Str>
+			<Str sr="arg3" ve="3"/>
+			<Str sr="arg4" ve="3"/>
+			<Str sr="arg5" ve="3"/>
+			<Str sr="arg6" ve="3"/>
+			<Str sr="arg7" ve="3"/>
+			<Int sr="arg8" val="1"/>
+			<Str sr="arg9" ve="3"/>
+		</Action>
+	</Task>
+</TaskerData>
