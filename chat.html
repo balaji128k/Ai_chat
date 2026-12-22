@@ -160,7 +160,7 @@ const TAP = TAP_TO_TYPE && !!B && !FULL;
 if (FULL) document.body.classList.add("max");
 if (TAP) inp.readOnly = true;
 let MODEL = get("model") || "llama-3.3-70b-versatile";
-let models = JSON.parse(get("models") || "[]");
+let models = []; try { const m = JSON.parse(get("models") || "[]"); if (Array.isArray(m)) models = m; } catch(e){}
 
 function key(){ return keyOf(prOf(SEL.p)); }
 const loadAll = () => { try { return JSON.parse(get("chats") || "[]"); } catch(e){ return []; } };
@@ -188,7 +188,7 @@ function idle(){ ctrl = null; send.textContent = "↑"; }
 // ===== Menus and drawer =====
 function closeAll(){ document.querySelectorAll(".menu.on,#drawer.on,#scrim.on,#sheet.on").forEach(el => el.classList.remove("on")); }
 function open(el){ const was = el.classList.contains("on"); closeAll(); if (!was) { el.classList.add("on"); $("#scrim").classList.add("on"); } }
-$("#scrim").onclick = () => $("#rowm").classList.contains("on") ? $("#rowm").classList.remove("on") : closeAll();
+$("#scrim").onclick = () => closeAll();
 $("#dots").onclick = () => open($("#opt"));
 $("#mdl").onclick = () => { mEdit = false; $("#medit").classList.remove("on"); $("#msearch").value = ""; mQuery = ""; renderModels(); renderToggles(); open($("#sheet")); };
 $("#ham").onclick = () => { renderList(); open($("#drawer")); };
@@ -209,6 +209,16 @@ function renderList(){
   }
 }
 
+let rowC = null;
+function rowMenu(c, anchor){
+  rowC = c;
+  const d = $("#rdel"); d.dataset.sure = ""; d.textContent = "Delete";
+  const m = $("#rowm"), r = anchor.getBoundingClientRect();
+  m.style.top = (r.bottom + 4) + "px"; m.style.right = Math.max(8, innerWidth - r.right) + "px";
+  open(m);
+}
+function hideRow(){ $("#rowm").classList.remove("on"); $("#scrim").classList.remove("on"); }
+
 // ===== Models =====
 const PROV = [[/openai|gpt/,"openai","OA"],[/deepseek/,"deepseek","DS"],[/qwen/,"qwen","Qw"],[/kimi|moonshot/,"moonshot","Ki"],[/mistral|saba/,"mistral","Mi"],[/gemma|google/,"google","Go"],[/compound|groq/,"groq","Gq"],[/llama|meta/,"meta","Me"],[/allam/,"sdaia","Al"]];
 function prov(id){ const s = id.toLowerCase(); for (const [re,p,l] of PROV) if (re.test(s)) return {p,l}; const v = s.includes("/") ? s.split("/")[0] : ""; if (v) return {p:v.replace(/[^a-z0-9]/g, ""), l:v.slice(0,2).toUpperCase()}; return {p:"other", l:s.replace(/[^a-z0-9]/g,"").slice(0,2).toUpperCase()}; }
@@ -227,7 +237,8 @@ function badge(box, id){
 function showModel(){ badge($("#mdl"), SEL.id); $("#mdl").setAttribute("aria-label", "Model: " + SEL.id); }
 // Model list: grouped by platform, searchable, with hide/show in edit mode
 let mEdit = false, mQuery = "";
-const hidden = new Set(JSON.parse(get("hidden") || "[]")), collapsed = new Set(JSON.parse(get("collapsed") || "[]"));
+const loadSet = k => { try { const v = JSON.parse(get(k) || "[]"); return new Set(Array.isArray(v) ? v : []); } catch(e){ return new Set(); } };
+const hidden = loadSet("hidden"), collapsed = loadSet("collapsed");
 function renderModels(){
   const l = $("#mlist"), q = mQuery.toLowerCase(); l.innerHTML = "";
   for (const pr of P) {
@@ -278,7 +289,7 @@ const DEF_P = [
   {id:"openrouter", name:"OpenRouter", base:"https://openrouter.ai/api/v1", key:"", headers:"", list:"", builtin:true}];
 let P = null; try { P = JSON.parse(get("providers")); } catch(e){}
 if (!Array.isArray(P)) { P = DEF_P; P[0].key = get("groq_key") || ""; }
-P.forEach(pr => { if (pr.maxTokens == null) pr.maxTokens = pr.id === "openrouter" ? "4096" : ""; });   // OpenRouter checks credits against this
+P.forEach(pr => { if (pr.maxTokens == null) pr.maxTokens = pr.id === "openrouter" ? "4096" : ""; if (pr.key == null) pr.key = ""; if (pr.headers == null) pr.headers = ""; if (pr.list == null) pr.list = ""; });   // OpenRouter checks credits against this
 const mt = pr => parseInt(pr && pr.maxTokens, 10) || 0;
 const saveP = () => put("providers", JSON.stringify(P));
 const prOf = id => P.find(x => x.id === id);
@@ -339,7 +350,7 @@ const upd = () => { saveS(); renderSettings(); };
 function renderSettings(){
   const b = $("#sbody"); b.innerHTML = ""; $("#stitle").textContent = "Settings";
   if (SV === "providers") return renderProviders(b);
-  if (SV !== "main") return renderProvider(b, prOf(SV));
+  if (SV !== "main" && SV !== "instructions") return renderProvider(b, prOf(SV));
   if (SV === "main") {
     b.append(btn("Providers", () => { SV = "providers"; renderSettings(); }, "fld"), btn("Instructions", () => { SV = "instructions"; renderSettings(); }, "fld"));
     return renderDanger(b);
