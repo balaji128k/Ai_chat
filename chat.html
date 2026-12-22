@@ -467,6 +467,7 @@ async function typeIn(title, text){
   const was = state;
   if (was !== "min") { keep(); if (win({width:220, height:34}, true)) { state = "min"; document.body.classList.add("min"); } }
   let v = null;
+  try { B.setVariable("CHAT_TITLE", title == null ? "" : String(title)); B.setVariable("CHAT_TEXT", text == null ? "" : String(text)); } catch(e){}
   try { const r = await B.runTaskForResult({name:"Chat Input", variables:{title, text}, timeoutMs:600000}); v = r && r.returnValue; }
   catch(e) { toast("Create the Tasker task “Chat Input”"); }
   if (was !== "min" && state === "min") { document.body.classList.remove("min"); state = "normal"; win(was === "max" ? {x:0, y:0, width:"100%", height:"100%"} : restore(), true); state = was; }

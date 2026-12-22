@@ -24,9 +24,9 @@ The text that was inserted in the dialog&lt;/_array_net.dinglisch.android.tasker
 					<net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>[Ljava.lang.String;</net.dinglisch.android.tasker.RELEVANT_VARIABLES-type>
 				</Vals>
 			</Bundle>
-			<Str sr="arg1" ve="3">%text</Str>
-			<Str sr="arg2" ve="3"/>
-			<Str sr="arg3" ve="3"/>
+			<Str sr="arg1" ve="3">%CHAT_TITLE</Str>
+			<Str sr="arg2" ve="3">%CHAT_TEXT</Str>
+			<Str sr="arg3" ve="3">%CHAT_TEXT</Str>
 			<Int sr="arg4" val="30"/>
 			<Str sr="arg5" ve="3">212993</Str>
 			<Int sr="arg6" val="0"/>
